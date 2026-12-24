@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Mono, Manrope } from "next/font/google";
-import { CursorGlow } from "@/components/CursorGlow";
+import { PointerGlow } from "@/components/PointerGlow";
 import { Providers } from "@/components/Providers";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -64,7 +64,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <CursorGlow />
+        <PointerGlow />
         <Providers>
           <div className="shell">
             <SiteHeader />
