@@ -54,7 +54,7 @@ Demo receipts use the same pages and the same JSON shape. They are unsigned. The
 
 `contracts/` is a Foundry project.
 
-- [`contracts/src/DepsnoteRegistry.sol`](contracts/src/DepsnoteRegistry.sol) calls the Primus verifier at `0xCE7cefB3B5A7eB44B59F60327A53c9Ce53B0afdE`, checks that the request URL starts with `https://api.deps.dev/`, and stores package, version, advisory count, timestamp, attester, and recorder.
+- [`contracts/src/DepsnoteRegistry.sol`](contracts/src/DepsnoteRegistry.sol) calls the Primus verifier at `0xCE7cefB3B5A7eB44B59F60327A53c9Ce53B0afdE`, checks that the request URL starts with `https://api.deps.dev/`, and stores the package, version, ecosystem, and advisory count read from the signed `attestation.data`. The caller names which disclosed package to record, and the contract rejects a name or version that is not in that proof.
 - [`contracts/src/IPrimusZKTLS.sol`](contracts/src/IPrimusZKTLS.sol) is the verifier interface from Primus.
 - Tests use `MockPrimus`, so they do not need a live chain.
 
@@ -64,7 +64,7 @@ forge install foundry-rs/forge-std --no-commit
 forge test
 ```
 
-Deploy to Base Sepolia with [`contracts/script/Deploy.s.sol`](contracts/script/Deploy.s.sol), then set `NEXT_PUBLIC_DEPSNOTE_REGISTRY` to the new address. The receipt page asks a connected wallet to switch to chain 84532 and call `record`. Demo receipts will not pass the on-chain verifier.
+Deploy to Base Sepolia with [`contracts/script/Deploy.s.sol`](contracts/script/Deploy.s.sol), then set `NEXT_PUBLIC_DEPSNOTE_REGISTRY` to the new address. The receipt page asks a connected wallet to switch to chain 84532 and call `record` with the attestation plus the package name and version. Those two values must match the signed proof. Demo receipts will not pass the on-chain verifier.
 
 ## Tech stack
 
@@ -101,10 +101,11 @@ Leave the Primus values empty to stay in demo mode.
 | `PRIMUS_APP_ID` | server | Primus app id from a Backend project on the [Developer Hub](https://dev.primuslabs.xyz/). Live attestation turns on only when this and the secret are both set. |
 | `PRIMUS_APP_SECRET` | server | Primus app secret. Never sent to the browser, and never committed. |
 | `NEXT_PUBLIC_DEPSNOTE_REGISTRY` | browser | Address of `DepsnoteRegistry` on Base Sepolia. Leave blank until the contract is deployed. |
+| `NEXT_PUBLIC_SITE_URL` | server | Public origin used for absolute Open Graph image URLs. If it is empty, Depsnote uses `VERCEL_PROJECT_PRODUCTION_URL`, then `https://depsnote.vercel.app`. |
 
 ## Deploy
 
-The app is a standard Next.js server. Vercel detects it from the repo root with no extra config. Use Node 22. On Vercel, set:
+The app is a standard Next.js server. On Vercel, set:
 
 - `PRIMUS_APP_ID`
 - `PRIMUS_APP_SECRET`

@@ -10,7 +10,7 @@ export async function GET(
   const { id } = await context.params;
   const receipt = loadReceipt(decodeURIComponent(id));
   if (!receipt) {
-    return Response.json({ error: "Receipt not found." });
+    return Response.json({ error: "Receipt not found." }, { status: 404 });
   }
   const url = new URL(request.url);
   if (url.searchParams.get("format") === "md") {

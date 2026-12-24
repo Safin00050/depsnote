@@ -20,9 +20,12 @@ contract DepsnoteRegistryTest is Test {
         registry = new DepsnoteRegistry(address(primus));
     }
 
-    function testRecordsADepsDevProof() public {
-        Attestation memory attestation = _attestation("https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.20");
-        bytes32 id = registry.record(attestation, "npm", "lodash", "4.17.20", 4);
+    function testRecordsFieldsFromTheSignedData() public {
+        Attestation memory attestation = _attestation(
+            "https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.20",
+            "{\"advisoryKeys\":\"[{\\\"id\\\":\\\"GHSA-1\\\"},{\\\"id\\\":\\\"GHSA-2\\\"},{\\\"id\\\":\\\"GHSA-3\\\"},{\\\"id\\\":\\\"GHSA-4\\\"}]\",\"name\":\"lodash\",\"system\":\"NPM\",\"version\":\"4.17.20\"}"
+        );
+        bytes32 id = registry.record(attestation, "lodash", "4.17.20");
         (
             string memory system,
             string memory name,
@@ -33,7 +36,7 @@ contract DepsnoteRegistryTest is Test {
             address recorder
         ) = registry.notes(id);
 
-        assertEq(system, "npm");
+        assertEq(system, "NPM");
         assertEq(name, "lodash");
         assertEq(version, "4.17.20");
         assertEq(advisoryCount, 4);
@@ -42,20 +45,57 @@ contract DepsnoteRegistryTest is Test {
         assertEq(recorder, address(this));
     }
 
+    function testReadsALivePrimusDataBlob() public {
+        Attestation memory attestation = _attestation(
+            "https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.20",
+            "{\"advisoryKeys\":\"[{\\\"id\\\":\\\"GHSA-29mw-wpgm-hmr9\\\"},{\\\"id\\\":\\\"GHSA-35jh-r3h4-6jhm\\\"},{\\\"id\\\":\\\"GHSA-r5fr-rjxr-66jc\\\"},{\\\"id\\\":\\\"GHSA-xxjr-mmjv-4gpg\\\"}]\",\"isDeprecated\":\"false\",\"licenses\":\"[\\\"MIT\\\"]\",\"name\":\"lodash\",\"system\":\"NPM\",\"version\":\"4.17.20\"}"
+        );
+        bytes32 id = registry.record(attestation, "lodash", "4.17.20");
+        (,,, uint32 advisoryCount,,,) = registry.notes(id);
+        assertEq(advisoryCount, 4);
+    }
+
+    function testRejectsCallerFieldsThatAreNotInTheProof() public {
+        Attestation memory attestation = _attestation(
+            "https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.20",
+            "{\"advisoryKeys\":\"[]\",\"name\":\"lodash\",\"system\":\"NPM\",\"version\":\"4.17.20\"}"
+        );
+        vm.expectRevert(DepsnoteRegistry.FieldMismatch.selector);
+        registry.record(attestation, "lodash", "4.17.21");
+    }
+
+    function testRecordsTheMatchingPackageFromABatchProof() public {
+        Attestation memory attestation = _attestation(
+            "[{\"url\":\"https://api.deps.dev/v3/systems/npm/packages/lodash/versions/4.17.20\"}]",
+            "{\"p0.advisoryKeys\":\"[]\",\"p0.name\":\"ms\",\"p0.system\":\"NPM\",\"p0.version\":\"2.1.3\",\"p1.advisoryKeys\":\"[{\\\"id\\\":\\\"GHSA-1\\\"}]\",\"p1.name\":\"lodash\",\"p1.system\":\"NPM\",\"p1.version\":\"4.17.20\"}"
+        );
+        bytes32 id = registry.record(attestation, "lodash", "4.17.20");
+        (, string memory name, string memory version, uint32 advisoryCount,,,) = registry.notes(id);
+        assertEq(name, "lodash");
+        assertEq(version, "4.17.20");
+        assertEq(advisoryCount, 1);
+    }
+
     function testRejectsAForeignHost() public {
-        Attestation memory attestation = _attestation("https://example.com/lodash");
+        Attestation memory attestation = _attestation(
+            "https://example.com/lodash",
+            "{\"advisoryKeys\":\"[]\",\"name\":\"lodash\",\"system\":\"NPM\",\"version\":\"4.17.20\"}"
+        );
         vm.expectRevert(DepsnoteRegistry.BadUrl.selector);
-        registry.record(attestation, "npm", "lodash", "4.17.20", 4);
+        registry.record(attestation, "lodash", "4.17.20");
     }
 
     function testRejectsAFailedPrimusCheck() public {
         primus.setReject(true);
-        Attestation memory attestation = _attestation("https://api.deps.dev/v3/systems/npm/packages/ms/versions/2.1.3");
+        Attestation memory attestation = _attestation(
+            "https://api.deps.dev/v3/systems/npm/packages/ms/versions/2.1.3",
+            "{\"advisoryKeys\":\"[]\",\"name\":\"ms\",\"system\":\"NPM\",\"version\":\"2.1.3\"}"
+        );
         vm.expectRevert(bytes("bad proof"));
-        registry.record(attestation, "npm", "ms", "2.1.3", 0);
+        registry.record(attestation, "ms", "2.1.3");
     }
 
-    function _attestation(string memory url) private pure returns (Attestation memory attestation) {
+    function _attestation(string memory url, string memory data) private pure returns (Attestation memory attestation) {
         AttNetworkResponseResolve[] memory resolves = new AttNetworkResponseResolve[](1);
         resolves[0] = AttNetworkResponseResolve({
             keyName: "name",
@@ -70,7 +110,7 @@ contract DepsnoteRegistryTest is Test {
             recipient: address(0),
             request: AttNetworkRequest({url: url, header: "", method: "GET", body: ""}),
             reponseResolve: resolves,
-            data: "{\"name\":\"lodash\"}",
+            data: data,
             attConditions: "[]",
             timestamp: 1710000000,
             additionParams: "",

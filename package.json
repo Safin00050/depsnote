@@ -1,11 +1,11 @@
 {
   "name": "depsnote",
   "version": "0.1.0",
-  "private": false,
-  "description": "Signed, verifiable notes of what was known about a package version on a given day. Built on Primus zkTLS.",
+  "private": true,
+  "description": "Dated receipts for open-source package versions, proved with Primus zkTLS.",
   "license": "MIT",
   "engines": {
-    "node": "22.x"
+    "node": ">=20"
   },
   "scripts": {
     "dev": "next dev",
@@ -28,7 +28,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "eslint": "^10",
+    "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "typescript": "^5"
   }

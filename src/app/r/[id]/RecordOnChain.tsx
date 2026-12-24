@@ -5,7 +5,7 @@ import { BrowserProvider, Contract } from "ethers";
 import type { Receipt } from "@/lib/types";
 
 const ABI = [
-  "function record((address recipient,(string url,string header,string method,string body) request,(string keyName,string parseType,string parsePath)[] reponseResolve,string data,string attConditions,uint64 timestamp,string additionParams,(address attestorAddr,string url)[] attestors,bytes[] signatures) attestation,string system,string name,string version,uint32 advisoryCount) returns (bytes32)",
+  "function record((address recipient,(string url,string header,string method,string body) request,(string keyName,string parseType,string parsePath)[] reponseResolve,string data,string attConditions,uint64 timestamp,string additionParams,(address attestorAddr,string url)[] attestors,bytes[] signatures) attestation,string name,string version) returns (bytes32)",
 ];
 
 export function RecordOnChain({ receipt }: { receipt: Receipt }) {
@@ -22,7 +22,7 @@ export function RecordOnChain({ receipt }: { receipt: Receipt }) {
 
   async function record() {
     if (!registry) {
-      setMessage("No registry address is set yet. Deploy the contract, then put the address in NEXT_PUBLIC_DEPSNOTE_REGISTRY.");
+      setMessage("On-chain recording opens once the Depsnote registry is live on Base Sepolia. Your signed note is already valid and can be verified here anytime.");
       return;
     }
     const ethereum = (window as unknown as { ethereum?: { request: (args: unknown) => Promise<unknown> } }).ethereum;
@@ -48,13 +48,7 @@ export function RecordOnChain({ receipt }: { receipt: Receipt }) {
         ...receipt.attestation,
         timestamp: receipt.attestation.timestamp,
       };
-      const tx = await contract.record(
-        attestation,
-        receipt.system,
-        receipt.name,
-        receipt.version,
-        receipt.advisoryKeys.length,
-      );
+      const tx = await contract.record(attestation, receipt.name, receipt.version);
       setMessage(`Submitted ${tx.hash}`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "The wallet request failed.");
