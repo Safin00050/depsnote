@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CommunityLinks } from "@/components/CommunityLinks";
 import { Headline } from "@/components/Headline";
 import { LookupForm } from "@/components/LookupForm";
+import { PrimusLiveBadge } from "@/components/PrimusLiveBadge";
 import { StatusStamp } from "@/components/StatusStamp";
 import { SAMPLE_RECEIPTS } from "@/lib/samples";
 
@@ -13,6 +14,7 @@ export default function HomePage() {
       <section className="hero">
         <p className="kicker">Primus zkTLS community program</p>
         <Headline>Write down what the package looked like.</Headline>
+        <PrimusLiveBadge place="hero" />
         <p className="lede">
           A version that was quiet last month can pick up an advisory later. Depsnote asks
           api.deps.dev, keeps the answer, and gives you a receipt you can open again.

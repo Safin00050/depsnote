@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
 import { AccountMenu } from "./AccountMenu";
 import { Mark } from "./Mark";
+import { PrimusLiveBadge } from "./PrimusLiveBadge";
 
 const LINKS = [
   { href: "/", label: "Look up" },
@@ -15,16 +15,6 @@ const LINKS = [
 
 export function SiteHeader() {
   const path = usePathname();
-  const [mode, setMode] = useState("demo");
-
-  useEffect(() => {
-    fetch("/api/status")
-      .then((response) => response.json())
-      .then((data: { mode?: string }) => {
-        if (data.mode) setMode(data.mode);
-      })
-      .catch(() => undefined);
-  }, []);
 
   return (
     <header className="site-header">
@@ -38,7 +28,7 @@ export function SiteHeader() {
             {link.label}
           </Link>
         ))}
-        <span className="mode-pill">{mode === "live" ? "Live proofs" : "Demo proofs"}</span>
+        <PrimusLiveBadge place="nav" />
         <AccountMenu />
       </nav>
     </header>

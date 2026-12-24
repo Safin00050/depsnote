@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Headline } from "@/components/Headline";
+import { PrimusSeal } from "@/components/PrimusSeal";
 import { StatusStamp } from "@/components/StatusStamp";
 import { currentWho } from "@/lib/who";
 import { formatScore } from "@/lib/severity";
@@ -90,6 +91,15 @@ export function ReceiptClient({ id }: { id: string }) {
           {receipt.name}@{receipt.version}
         </h1>
         <p className="muted">{receipt.mode === "demo" ? "Demo receipt. Not signed by Primus." : "Live Primus proof."}</p>
+        {verify ? (
+          <PrimusSeal
+            state={receipt.mode === "demo" ? (verify.ok ? "demo" : "fail") : verify.ok ? "ok" : "fail"}
+            signer={verify.recoveredSigner}
+            timestamp={verify.timestamp ?? receipt.attestation.timestamp}
+          />
+        ) : (
+          <PrimusSeal state="pending" />
+        )}
         <dl>
           <dt>Noted</dt>
           <dd>{new Date(receipt.createdAt).toLocaleString("en-GB")}</dd>
@@ -114,13 +124,6 @@ export function ReceiptClient({ id }: { id: string }) {
               : "Checking…"}
           </dd>
         </dl>
-        {verify ? (
-          receipt.mode === "demo" ? (
-            <p className="banner">Field checks {verify.ok ? "passed" : "failed"}. This demo note is not a Primus signature.</p>
-          ) : (
-            <StatusStamp status={verify.ok ? "ok" : "fail"} />
-          )
-        ) : null}
       </article>
 
       {receipt.advisories.length > 0 ? (

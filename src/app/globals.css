@@ -680,15 +680,258 @@ th, td {
 
 .built-on:hover { color: var(--accent); }
 
-.mode-pill {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border: 1px solid var(--rule);
+.primus-badge {
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.hero .primus-badge { margin: 16px 0 4px; }
+
+@media (min-width: 861px) {
+  .primus-badge.hero .primus-card {
+    left: calc(100% + 12px);
+    top: -6px;
+  }
+}
+
+.primus-badge-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  border: 1px solid #c5d2ff;
   border-radius: 999px;
-  padding: 3px 8px;
+  background: #f7f8ff;
+  color: #243ea8;
+  padding: 4px 10px 4px 5px;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 rgba(61, 107, 255, 0);
+}
+
+.primus-badge.hero .primus-badge-btn {
+  padding: 6px 12px 6px 6px;
+  font-size: 0.95rem;
+}
+
+.primus-badge.demo .primus-badge-btn {
+  border-color: var(--rule);
   background: white;
+  color: var(--ink-soft);
+}
+
+.primus-badge-btn img { border-radius: 4px; }
+
+.primus-badge-label {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.primus-badge.nav .primus-badge-label { font-size: 0.82rem; }
+
+.primus-card {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  gap: 4px;
+  width: min(360px, calc(100vw - 32px));
+  padding: 12px 14px;
+  border: 1px solid #d5ddf8;
+  border-radius: 14px;
+  background: white;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+  pointer-events: none;
+}
+
+.primus-badge.nav .primus-card {
+  left: auto;
+  right: 0;
+}
+
+.primus-badge:hover .primus-card,
+.primus-badge:focus-within .primus-card {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+
+.primus-card strong { font-size: 0.92rem; }
+
+.primus-card-k {
+  margin-top: 4px;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.primus-card-addr {
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.primus-card a { color: var(--blue); width: fit-content; }
+
+.primus-tick {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+
+.primus-tick svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.tick-halo {
+  fill: none;
+  stroke: rgba(61, 107, 255, 0.42);
+  stroke-width: 1.6;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tick-disc {
+  fill: #eef2ff;
+  stroke: #3d6bff;
+  stroke-width: 1.5;
+}
+
+.tick-mark {
+  fill: none;
+  stroke: #2a4fd6;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 22;
+  stroke-dashoffset: 0;
+}
+
+.primus-tick.demo .tick-disc {
+  fill: #f3f4f7;
+  stroke: #b7bcc8;
+}
+
+.primus-tick.demo .tick-mark { stroke: #8b90a0; }
+
+.primus-tick.fail .tick-disc {
+  fill: #fdecea;
+  stroke: #b4332a;
+}
+
+.primus-tick.fail .tick-mark {
+  stroke: #b4332a;
+  stroke-dasharray: 28;
+}
+
+.primus-seal {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0 8px;
+  padding: 14px 16px;
+  border: 1px solid #d5ddf8;
+  border-radius: 18px;
+  background: #f8f9ff;
+}
+
+.primus-seal.fail {
+  border-color: #f0c7c2;
+  background: #fff7f6;
+}
+
+.primus-seal.demo {
+  border-color: var(--rule);
+  background: white;
+}
+
+.primus-seal-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.45rem;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.primus-seal.ok .primus-seal-title { color: #243ea8; }
+.primus-seal.fail .primus-seal-title { color: var(--bad); }
+
+.primus-seal-line {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+
+.primus-seal-addr {
+  margin: 6px 0 0;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+}
+
+.footer-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  color: #243ea8;
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.footer-live.demo { color: var(--ink-soft); font-weight: 500; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .primus-tick.live .tick-halo {
+    animation: tick-halo 2.6s ease-out infinite;
+  }
+
+  .primus-tick .tick-mark {
+    stroke-dashoffset: 22;
+    animation: tick-draw 680ms ease forwards 120ms;
+  }
+
+  .primus-tick.fail .tick-mark {
+    stroke-dashoffset: 28;
+    animation-name: tick-draw-fail;
+  }
+
+  .primus-seal.ok,
+  .primus-seal.fail {
+    animation: seal-in 520ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
+
+@keyframes tick-draw {
+  from { stroke-dashoffset: 22; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes tick-draw-fail {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes tick-halo {
+  0% { transform: scale(0.82); opacity: 0.75; }
+  70% { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+@keyframes seal-in {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 
 .checks { list-style: none; padding: 0; }
@@ -734,6 +977,9 @@ th, td {
   }
   h1, .headline { max-width: none; }
   .identity-form { grid-template-columns: 1fr; }
+  .primus-badge.nav .primus-card { left: 0; right: auto; }
+  .primus-card-addr { white-space: normal; overflow-wrap: anywhere; }
+  .primus-seal { align-items: flex-start; }
 }
 
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {

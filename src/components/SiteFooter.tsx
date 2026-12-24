@@ -1,4 +1,5 @@
 import { CommunityLinks } from "./CommunityLinks";
+import { FooterLiveMark } from "./FooterLiveMark";
 
 export function SiteFooter() {
   return (
@@ -11,6 +12,7 @@ export function SiteFooter() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/primus.png" alt="" width={28} height={28} />
         <span>Built on Primus Labs zkTLS</span>
+        <FooterLiveMark />
       </a>
     </footer>
   );

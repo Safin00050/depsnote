@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { Headline } from "@/components/Headline";
-import { StatusStamp } from "@/components/StatusStamp";
+import { PrimusSeal } from "@/components/PrimusSeal";
 import type { VerifyResult } from "@/lib/types";
 
 export function VerifyClient() {
@@ -73,7 +73,17 @@ export function VerifyClient() {
       {error ? <p className="error">{error}</p> : null}
       {result ? (
         <section className="notebook">
-          <StatusStamp status={result.mode === "demo" ? "fail" : result.ok ? "ok" : "fail"} />
+          <PrimusSeal
+            state={
+              result.mode === "live" && result.ok
+                ? "ok"
+                : result.mode === "demo" && result.ok
+                  ? "demo"
+                  : "fail"
+            }
+            signer={result.recoveredSigner}
+            timestamp={result.timestamp}
+          />
           <p className="muted">
             {result.mode === "demo"
               ? "Demo receipt. Field checks can pass, but Primus did not sign it."
