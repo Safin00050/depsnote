@@ -188,7 +188,7 @@ export function ProjectClient() {
                     </td>
                     <td className="mono">{row.name}</td>
                     <td className="mono">
-                      {row.version ?? "—"}
+                      {row.version ?? "n/a"}
                       {row.record?.resolvedFrom ? <div className="muted">from {row.record.resolvedFrom}</div> : null}
                     </td>
                     <td>{row.record ? <StatusStamp status={row.record.status} /> : row.error}</td>
